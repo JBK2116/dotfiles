@@ -65,7 +65,10 @@ return {
         local opts = {}
         if vim.bo.filetype == "java" then
           opts.formatter = false
-          opts.fzf_opts = { ["--with-nth"] = "5.." }
+          opts.fzf_opts = {
+            ["--delimiter"] = "\t",
+            ["--with-nth"] = "3..",
+          }
         end
         require("fzf-lua").lsp_document_symbols(opts)
       end,
