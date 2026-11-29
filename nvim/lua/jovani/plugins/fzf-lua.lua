@@ -59,7 +59,18 @@ return {
     { "gr", "<cmd>FzfLua lsp_references<CR>", nowait = true, desc = "References" },
     { "gI", "<cmd>FzfLua lsp_implementations<CR>", desc = "Goto Implementation" },
     { "gy", "<cmd>FzfLua lsp_typedefs<CR>", desc = "Goto Type Definition" },
-    { "<leader>fs", "<cmd>FzfLua lsp_document_symbols<CR>", desc = "Document Symbols" },
+    {
+      "<leader>fs",
+      function()
+        local opts = {}
+        if vim.bo.filetype == "java" then
+          opts.formatter = false
+          opts.fzf_opts = { ["--with-nth"] = "5.." }
+        end
+        require("fzf-lua").lsp_document_symbols(opts)
+      end,
+      desc = "Document Symbols",
+    },
     { "<leader>fS", "<cmd>FzfLua lsp_live_workspace_symbols<CR>", desc = "Workspace Symbols" },
     { "<leader>fd", "<cmd>FzfLua diagnostics_document<CR>", desc = "Document Diagnostics" },
     -- Git
@@ -91,12 +102,14 @@ return {
       -- (set per picker: a global actions.files table would replace the default Enter/split actions)
       files = {
         fd_opts = "--color=never --type f --hidden --follow " .. fd_excludes(),
+        formatter = "path.filename_first",
         actions = {
           ["ctrl-q"] = { fn = actions.file_sel_to_qf, prefix = "select-all" },
         },
       },
       -- --smart-case and --color=always are required for smartcase matching and match highlighting
       grep = {
+        formatter = "path.filename_first",
         rg_glob = true, -- `pattern -- *.ts` filters live_grep by glob
         rg_opts = "--color=always --smart-case --column --line-number --no-heading --hidden --follow --max-columns=4096 "
           .. rg_excludes(),
@@ -105,6 +118,7 @@ return {
         },
       },
       oldfiles = {
+        formatter = "path.filename_first",
         cwd_only = true,
         include_current_session = true,
       },
@@ -113,6 +127,8 @@ return {
         file_icons = true,
         color_icons = true,
       },
+      buffers = { formatter = "path.filename_first" },
+      lsp = { formatter = "path.filename_first" },
     }
   end,
   config = function(_, opts)
