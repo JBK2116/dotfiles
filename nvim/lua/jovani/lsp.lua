@@ -38,7 +38,7 @@ vim.diagnostic.config({
     },
   },
   float = { border = "rounded" },
-  update_in_insert = false,
+  update_in_insert = true, -- live inline diagnostics while typing (IntelliJ-like)
   virtual_text = true,
 })
 
