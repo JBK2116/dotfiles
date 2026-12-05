@@ -35,6 +35,7 @@ return {
       { "<leader>e", group = "explorer" },
       { "<leader>x", group = "diagnostics" },
       { "<leader>o", group = "docs" },
+      { "<leader>d", group = "devdocs" },
       { "<leader>t", group = "tabs" },
       { "<leader>w", group = "windows" },
       { "g", group = "goto" },
