@@ -39,6 +39,7 @@ return {
         "css",
         "java",
         "latex",
+        "dockerfile",
       })
 
       -- Setup config (move set_jumps here)
