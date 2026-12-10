@@ -17,13 +17,13 @@
 -- once, which OOM-killed nvim (~18GB RSS). Java API docs are already covered by
 -- jdtls (hover + signature help) in plugins/java.lua.
 local devdocs_languages = {
-  "python-3.13", -- Python (bump to 3.14/3.15 for newer)
+  "python-3.15", -- Python (bump to 3.14/3.15 for newer)
   "go", -- Go
   "javascript", -- JavaScript
   "typescript", -- TypeScript
   "html", -- HTML
   "css", -- CSS
-  "docker", -- Docker
+  "docker-19", -- Docker
 }
 
 return {
