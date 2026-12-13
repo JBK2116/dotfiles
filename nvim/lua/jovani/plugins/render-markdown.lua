@@ -10,7 +10,9 @@ return {
   ---@type render.md.UserConfig
   opts = {
     preset = "obsidian",
-    file_types = { "markdown", "quarto", "rmd" },
+    -- "noice" renders LSP hover/signature popups (their buffers have filetype
+    -- "noice"); markdown parser is registered for it in treesitter.lua.
+    file_types = { "markdown", "quarto", "rmd", "noice" },
 
     -- Render in every mode (insert included); anti_conceal handles editing.
     render_modes = true,
