@@ -114,6 +114,13 @@ return {
       grep = {
         formatter = "path.filename_first",
         rg_glob = true, -- `pattern -- *.ts` filters live_grep by glob
+        -- live_grep re-runs `rg` on every keystroke (`change:reload`); fast
+        -- typing stacks those processes. `file_icons` adds the heaviest
+        -- per-line transform for the least value over grep matches, so drop
+        -- it here (files/buffers keep icons), and `query_delay` debounces the
+        -- reload so bursts of typing collapse into a single scan.
+        file_icons = false,
+        query_delay = 100,
         rg_opts = "--color=always --smart-case --column --line-number --no-heading --hidden --follow --max-columns=4096 "
           .. rg_excludes(),
         actions = {
