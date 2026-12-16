@@ -276,7 +276,7 @@ return {
   {
     "JavaHello/spring-boot.nvim",
     ft = { "java", "yaml", "jproperties" },
-    dependencies = { "mfussenegger/nvim-jdtls", "ibhagwan/fzf-lua" },
+    dependencies = { "mfussenegger/nvim-jdtls" },
     opts = {},
   },
 

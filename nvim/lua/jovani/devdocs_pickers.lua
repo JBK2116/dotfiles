@@ -1,7 +1,7 @@
--- fzf-lua implementation of nvim-devdocs' picker interface.
+-- Snacks.picker implementation of nvim-devdocs' picker interface.
 --
 -- Replaces lua/nvim-devdocs/pickers.lua (telescope) so the archived plugin runs
--- on fzf-lua instead of telescope. It is preloaded via
+-- on Snacks.picker instead of telescope. It is preloaded via
 -- `package.loaded["nvim-devdocs.pickers"]` in plugins/devdocs.lua *before*
 -- `require("nvim-devdocs").setup()` runs, so the plugin's own telescope file is
 -- never loaded and telescope.nvim is not required.
@@ -11,10 +11,6 @@
 --   open_picker(entries, float), open_picker_alias(alias, float)
 
 local M = {}
-
-local preview_cmd = vim.fn.executable("bat") == 1
-    and "bat --color=always --style=plain --paging=never {2}"
-  or "cat {2}"
 
 -- Doc pages are stored as <data>/devdocs/docs/<alias>/<file>.md where <file> is
 -- the first comma-separated field of the entry's path.
@@ -33,30 +29,21 @@ local function open_doc(entry, float)
   operations.open(entry, bufnr, float)
 end
 
--- Fuzzy picker over doc entries, with a markdown preview. Each line is
--- "display\tfilepath"; --with-nth shows only the display, --preview renders
--- field 2 (the file), and fzf outputs the full line on selection.
---
--- Selection is handled via `actions.default` (NOT `fn_selected`): fn_selected
--- receives the raw fzf output where selected[1] is the keybind ("enter"), while
--- actions receive the keybind-stripped entries.
+-- Fuzzy picker over doc entries, with a markdown preview. Each item shows
+-- "[alias] name" and previews the doc's .md file (with treesitter highlighting)
+-- via Snacks' built-in file previewer. Enter opens normally; ctrl-v/t/s open in
+-- a vertical split / tab / split, matching the old fzf-lua bindings.
 local function entry_picker(entries, float)
-  local fzf_lua = require("fzf-lua")
-  local lines = {}
-  local by_line = {}
-
+  local items = {}
   for _, entry in ipairs(entries) do
-    local display = string.format("[%s] %s", entry.alias, entry.name)
-    local line = display .. "\t" .. entry_filepath(entry)
-    table.insert(lines, line)
-    by_line[line] = entry
+    table.insert(items, {
+      text = string.format("[%s] %s", entry.alias, entry.name),
+      file = entry_filepath(entry),
+      entry = entry,
+    })
   end
 
-  local function open_selected(selected, mode)
-    local entry = by_line[selected[1]]
-    if not entry then
-      return
-    end
+  local function open_selected(entry, mode)
     require("nvim-devdocs.state").set("current_doc", entry.alias)
     if mode == "vsplit" then
       vim.cmd("vsplit")
@@ -68,45 +55,77 @@ local function entry_picker(entries, float)
     open_doc(entry, float)
   end
 
-  fzf_lua.fzf_exec(lines, {
-    prompt = "DevDocs> ",
-    previewer = false, -- use our raw --preview instead of fzf-lua's builtin
-    fzf_opts = {
-      ["--delimiter"] = "\t",
-      ["--with-nth"] = "1", -- show + match the entry name only
-      ["--preview"] = preview_cmd, -- preview field 2 = the .md file
-    },
+  local function select(item)
+    return item and item.entry or nil
+  end
+
+  Snacks.picker.pick({
+    title = "DevDocs",
+    items = items,
+    format = "text",
+    preview = "file",
+    confirm = function(picker, item)
+      picker:close()
+      local entry = select(item)
+      if entry then
+        open_selected(entry)
+      end
+    end,
     actions = {
-      ["default"] = function(selected) open_selected(selected) end,
-      ["ctrl-v"] = function(selected) open_selected(selected, "vsplit") end,
-      ["ctrl-t"] = function(selected) open_selected(selected, "tab") end,
-      ["ctrl-s"] = function(selected) open_selected(selected, "split") end,
+      open_vsplit = function(picker, item)
+        picker:close()
+        local entry = select(item)
+        if entry then
+          open_selected(entry, "vsplit")
+        end
+      end,
+      open_tab = function(picker, item)
+        picker:close()
+        local entry = select(item)
+        if entry then
+          open_selected(entry, "tab")
+        end
+      end,
+      open_split = function(picker, item)
+        picker:close()
+        local entry = select(item)
+        if entry then
+          open_selected(entry, "split")
+        end
+      end,
+    },
+    win = {
+      input = {
+        keys = {
+          ["<c-v>"] = { "open_vsplit", mode = { "n", "i" } },
+          ["<c-t>"] = { "open_tab", mode = { "n", "i" } },
+          ["<c-s>"] = { "open_split", mode = { "n", "i" } },
+        },
+      },
     },
   })
 end
 
 -- Simple picker over registry entries (install/uninstall/update).
 local function registry_picker(prompt, entries, on_select)
-  local fzf_lua = require("fzf-lua")
-  local lines = {}
-  local by_line = {}
-
+  local items = {}
   for _, entry in ipairs(entries) do
-    local alias = entry.slug:gsub("~", "-")
-    table.insert(lines, alias)
-    by_line[alias] = entry
+    table.insert(items, {
+      text = entry.slug:gsub("~", "-"),
+      entry = entry,
+    })
   end
 
-  fzf_lua.fzf_exec(lines, {
-    prompt = prompt,
-    actions = {
-      ["default"] = function(selected)
-        local entry = by_line[selected[1]]
-        if entry then
-          on_select(entry)
-        end
-      end,
-    },
+  Snacks.picker.pick({
+    title = prompt,
+    items = items,
+    format = "text",
+    confirm = function(picker, item)
+      picker:close()
+      if item and item.entry then
+        on_select(item.entry)
+      end
+    end,
   })
 end
 
@@ -115,7 +134,7 @@ M.installation_picker = function()
   if not non_installed or #non_installed == 0 then
     return
   end
-  registry_picker("Install> ", non_installed, function(entry)
+  registry_picker("Install", non_installed, function(entry)
     require("nvim-devdocs.operations").install(entry)
   end)
 end
@@ -125,7 +144,7 @@ M.uninstallation_picker = function()
   if not installed or #installed == 0 then
     return
   end
-  registry_picker("Uninstall> ", installed, function(entry)
+  registry_picker("Uninstall", installed, function(entry)
     require("nvim-devdocs.operations").uninstall(entry.slug:gsub("~", "-"))
   end)
 end
@@ -135,7 +154,7 @@ M.update_picker = function()
   if not updatable or #updatable == 0 then
     return
   end
-  registry_picker("Update> ", updatable, function(entry)
+  registry_picker("Update", updatable, function(entry)
     require("nvim-devdocs.operations").install_args({ entry.slug:gsub("~", "-") }, true, true)
   end)
 end

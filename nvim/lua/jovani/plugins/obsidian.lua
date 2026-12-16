@@ -1,21 +1,24 @@
--- obsidian.nvim: Obsidian vault integration for Neovim.
--- Provides note creation, wiki-link navigation, backlinks, tags,
--- ripgrep-powered full-text search, template insertion, and renaming
--- with automatic backlink updates. Uses fzf-lua for all pickers and
--- blink.cmp for note/tag/link completions.
+-- obsidian.nvim (community fork, actively maintained): Obsidian vault
+-- integration for Neovim. Provides note creation, wiki-link navigation,
+-- backlinks, tags, ripgrep-powered full-text search, template insertion, and
+-- renaming with automatic backlink updates. Uses Snacks.picker for all pickers
+-- and LSP completion (rendered by blink.cmp) for notes/tags/links.
 --
 return {
-  "epwalsh/obsidian.nvim",
+  "obsidian-nvim/obsidian.nvim",
   version = "*", -- latest stable release
   lazy = true,
   ft = "markdown",
   dependencies = {
-    "nvim-lua/plenary.nvim", -- required
-    "ibhagwan/fzf-lua", -- picker backend
+    "folke/snacks.nvim", -- picker backend
   },
   ---@module "obsidian"
   ---@type obsidian.config.ClientOpts
   opts = {
+    -- Use the new `Obsidian <subcommand>` commands (e.g. `Obsidian backlinks`)
+    -- instead of the deprecated `ObsidianBacklinks` legacy commands.
+    legacy_commands = false,
+
     workspaces = {
       {
         name = "notes",
@@ -23,26 +26,24 @@ return {
       },
     },
 
-    -- Pickers use fzf-lua
+    -- Pickers use Snacks
     picker = {
-      name = "fzf-lua",
-      -- Optional: configure fzf-lua-specific picker mappings
-      mappings = {
+      name = "snacks.picker",
+      -- Optional: configure picker mappings
+      note_mappings = {
         new = "<C-x>",
         insert_link = "<C-l>",
       },
     },
 
-    -- Completion via blink.cmp
+    -- Completion is LSP-based (blink.cmp renders it)
     completion = {
-      blink = true,
-      nvim_cmp = false,
       min_chars = 2,
     },
 
-    -- Templates: stored in a "templates" subdirectory of the vault
+    -- Templates: stored in a "TEMPLATES" folder in the vault
     templates = {
-      subdir = "TEMPLATES",
+      folder = "TEMPLATES",
       date_format = "%Y-%m-%d",
       time_format = "%H:%M",
     },
@@ -51,28 +52,32 @@ return {
     new_notes_location = "current_dir",
 
     -- Use Obsidian-style wiki links: [[note]]
-    preferred_link_style = "wiki",
+    link = {
+      style = "wiki",
+    },
 
     -- Disable built-in UI: render-markdown.nvim handles all markdown rendering
     ui = {
-      enable = false,
+      enabled = false,
     },
 
     -- Disable frontmatter management (keep YAML untouched)
-    disable_frontmatter = true,
+    frontmatter = {
+      enabled = false,
+    },
   },
 
   -- Lazy-load via these commands (available immediately after any markdown buffer opens)
   keys = {
-    { "<leader>on", "<cmd>ObsidianNew<cr>", desc = "New note" },
-    { "<leader>ot", "<cmd>ObsidianTemplate<cr>", desc = "Insert template" },
-    { "<leader>os", "<cmd>ObsidianSearch<cr>", desc = "Search vault" },
-    { "<leader>oq", "<cmd>ObsidianQuickSwitch<cr>", desc = "Quick switch" },
-    { "<leader>ob", "<cmd>ObsidianBacklinks<cr>", desc = "Backlinks" },
-    { "<leader>ol", "<cmd>ObsidianLinks<cr>", desc = "Outgoing links" },
-    { "<leader>of", "<cmd>ObsidianFollowLink<cr>", desc = "Follow link" },
-    { "<leader>og", "<cmd>ObsidianTags<cr>", desc = "Browse tags" },
-    { "<leader>or", "<cmd>ObsidianRename<cr>", desc = "Rename note" },
-    { "<leader>ox", "<cmd>ObsidianToggleCheckbox<cr>", desc = "Toggle checkbox" },
+    { "<leader>on", "<cmd>Obsidian new<cr>", desc = "New note" },
+    { "<leader>ot", "<cmd>Obsidian template<cr>", desc = "Insert template" },
+    { "<leader>os", "<cmd>Obsidian search<cr>", desc = "Search vault" },
+    { "<leader>oq", "<cmd>Obsidian quick_switch<cr>", desc = "Quick switch" },
+    { "<leader>ob", "<cmd>Obsidian backlinks<cr>", desc = "Backlinks" },
+    { "<leader>ol", "<cmd>Obsidian links<cr>", desc = "Outgoing links" },
+    { "<leader>of", "<cmd>Obsidian follow_link<cr>", desc = "Follow link" },
+    { "<leader>og", "<cmd>Obsidian tags<cr>", desc = "Browse tags" },
+    { "<leader>or", "<cmd>Obsidian rename<cr>", desc = "Rename note" },
+    { "<leader>ox", "<cmd>Obsidian toggle_checkbox<cr>", desc = "Toggle checkbox" },
   },
 }

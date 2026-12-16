@@ -2,9 +2,9 @@
 -- Downloads devdocs.io docsets, transpiles HTML -> markdown with the treesitter
 -- html parser, and exposes a fuzzy picker with a live preview.
 --
--- The plugin's pickers are telescope-based, so we swap them for an fzf-lua
--- implementation (lua/jovani/devdocs_fzf_pickers.lua) that is preloaded before
--- the plugin loads. telescope.nvim is therefore NOT required at all.
+-- The plugin's pickers are telescope-based, so we swap them for a Snacks.picker
+-- implementation (lua/jovani/devdocs_pickers.lua) that is preloaded before the
+-- plugin loads. telescope.nvim is therefore NOT required at all.
 --
 -- Auto-installs the "mainstream" language list below on load (idempotent; the
 -- plugin defers it ~3s after startup and skips already-installed docs).
@@ -31,7 +31,7 @@ return {
   event = "VeryLazy",
   dependencies = {
     "nvim-lua/plenary.nvim", -- HTTP + file helpers
-    "ibhagwan/fzf-lua", -- picker (replaces telescope)
+    "folke/snacks.nvim", -- picker (replaces telescope)
     "nvim-treesitter/nvim-treesitter", -- html parser
   },
   keys = {
@@ -40,9 +40,9 @@ return {
     { "<leader>di", "<cmd>DevdocsInstall<cr>", desc = "Install docs" },
   },
   config = function()
-    -- Swap the plugin's telescope pickers for our fzf-lua implementation before
+    -- Swap the plugin's telescope pickers for our snacks implementation before
     -- the plugin loads, so its own telescope file is never required.
-    package.loaded["nvim-devdocs.pickers"] = require("jovani.devdocs_fzf_pickers")
+    package.loaded["nvim-devdocs.pickers"] = require("jovani.devdocs_pickers")
 
     require("nvim-devdocs").setup({
       ensure_installed = devdocs_languages,
