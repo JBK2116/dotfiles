@@ -1,8 +1,11 @@
 -- Highlights and searches for TODO, FIXME, HACK, WARN, NOTE, and PERF
--- comments across the codebase. Integrates with trouble and snacks picker.
+-- comments across the codebase. Integrates with trouble and fzf-lua.
 return {
   "folke/todo-comments.nvim",
-  dependencies = { "nvim-lua/plenary.nvim" },
+  dependencies = {
+    "nvim-lua/plenary.nvim",
+    "ibhagwan/fzf-lua", -- search backend (:TodoFzfLua)
+  },
   event = "BufReadPre",
   opts = {
     signs = true,
@@ -35,6 +38,13 @@ return {
     },
   },
   keys = {
+    {
+      "<leader>st",
+      function()
+        require("todo-comments.fzf").todo()
+      end,
+      desc = "TODOs (fzf-lua)",
+    },
     {
       "]t",
       function()

@@ -1,7 +1,7 @@
 -- obsidian.nvim (community fork, actively maintained): Obsidian vault
 -- integration for Neovim. Provides note creation, wiki-link navigation,
 -- backlinks, tags, ripgrep-powered full-text search, template insertion, and
--- renaming with automatic backlink updates. Uses Snacks.picker for all pickers
+-- renaming with automatic backlink updates. Uses fzf-lua for all pickers
 -- and LSP completion (rendered by blink.cmp) for notes/tags/links.
 --
 return {
@@ -10,7 +10,7 @@ return {
   lazy = true,
   ft = "markdown",
   dependencies = {
-    "folke/snacks.nvim", -- picker backend
+    "ibhagwan/fzf-lua", -- picker backend
   },
   ---@module "obsidian"
   ---@type obsidian.config.ClientOpts
@@ -26,9 +26,9 @@ return {
       },
     },
 
-    -- Pickers use Snacks
+    -- Pickers use fzf-lua
     picker = {
-      name = "snacks.picker",
+      name = "fzf-lua",
       -- Optional: configure picker mappings
       note_mappings = {
         new = "<C-x>",

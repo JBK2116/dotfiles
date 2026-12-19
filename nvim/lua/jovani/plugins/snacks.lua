@@ -1,27 +1,9 @@
--- Snacks.nvim is the sole fuzzy-picker backend, replacing fzf-lua. It takes
--- over all file finding, grep, LSP goto/references/symbols, buffers, recent
--- files, and colorscheme switching, and also replaces `vim.ui.select` (code
--- actions, rename prompts, the refactor menu, devdocs pickers). Beyond the
--- picker, it provides the dashboard, scope, bigfile handling, dim, git browse,
--- LSP rename, statuscolumn, and <leader>u toggles.
-
--- Shared exclude list for fd (files) and rg (grep). Snacks passes these to fd
--- as `-E <dir>` and to rg as `-g '!<dir>'`, mirroring the old fzf-lua setup.
-local excludes = {
-  ".git",
-  "node_modules",
-  ".venv",
-  "__pycache__",
-  ".mypy_cache",
-  ".ruff_cache",
-  ".pytest_cache",
-  ".svelte-kit",
-  ".gradle",
-  "target",
-  "build",
-  "dist",
-  ".cache",
-}
+-- Snacks.nvim is no longer the primary picker — fzf-lua now owns file finding,
+-- grep, LSP goto/references/symbols, buffers, recent files, and colorscheme
+-- switching (see plugins/fzf-lua.lua). Snacks.picker remains enabled for the
+-- devdocs pickers (lua/jovani/devdocs_pickers.lua) and opencode.nvim's select,
+-- and snacks provides the non-picker modules: dashboard, scope, bigfile
+-- handling, dim, git browse, LSP rename, statuscolumn, and <leader>u toggles.
 
 return {
   "folke/snacks.nvim",
@@ -57,20 +39,9 @@ return {
         end,
       },
       enabled = true,
-      sources = {
-        -- Match fzf-lua's fd/rg invocation: hidden files + follow symlinks,
-        -- skip noisy dirs, respect .gitignore (ignored = false default).
-        files = {
-          hidden = true,
-          follow = true,
-          exclude = excludes,
-        },
-        grep = {
-          hidden = true,
-          follow = true,
-          exclude = excludes,
-        },
-      },
+      -- fzf-lua owns vim.ui.select (code actions, rename prompts, refactor
+      -- menu); don't let snacks also claim it.
+      ui_select = false,
       ---@type snacks.picker.matcher.Config
       matcher = {
         fuzzy = true,
@@ -120,32 +91,6 @@ return {
     },
   },
   keys = {
-    -- Picker keymaps (replaces fzf-lua)
-    { "<leader><space>", function() Snacks.picker.smart() end, desc = "Smart Find Files" },
-    { "<leader>ff", function() Snacks.picker.files() end, desc = "Find Files" },
-    { "<leader>fr", function() Snacks.picker.recent() end, desc = "Recent Files" },
-    { "<leader>,", function() Snacks.picker.buffers() end, desc = "Buffers" },
-    { "<leader>f.", function() Snacks.picker.resume() end, desc = "Resume Last Picker" },
-    -- Search
-    { "<leader>fc", function() Snacks.picker.grep() end, desc = "Find Content (Grep)" },
-    { "<leader>fw", function() Snacks.picker.grep_word() end, mode = { "n", "x" }, desc = "Grep Word / Selection" },
-    { "<leader>f/", function() Snacks.picker.lines() end, desc = "Search Current Buffer" },
-    { "<leader>fB", function() Snacks.picker.grep_buffers() end, desc = "Grep Open Buffers" },
-    -- LSP
-    { "gd", function() Snacks.picker.lsp_definitions() end, desc = "Goto Definition" },
-    { "gD", function() Snacks.picker.lsp_declarations() end, desc = "Goto Declaration" },
-    { "gr", function() Snacks.picker.lsp_references() end, nowait = true, desc = "References" },
-    { "gI", function() Snacks.picker.lsp_implementations() end, desc = "Goto Implementation" },
-    { "gy", function() Snacks.picker.lsp_type_definitions() end, desc = "Goto Type Definition" },
-    { "<leader>fs", function() Snacks.picker.lsp_symbols() end, desc = "Document Symbols" },
-    { "<leader>fS", function() Snacks.picker.lsp_workspace_symbols() end, desc = "Workspace Symbols" },
-    { "<leader>fd", function() Snacks.picker.diagnostics_buffer() end, desc = "Document Diagnostics" },
-    -- Git / Misc
-    { "<leader>fg", function() Snacks.picker.git_log() end, desc = "Git Log" },
-    { "<leader>fa", function() Snacks.picker.commands() end, desc = "Commands" },
-    { "<leader>fk", function() Snacks.picker.keymaps() end, desc = "Keymaps" },
-    { "<leader>st", function() Snacks.picker.todo_comments() end, desc = "TODOs" },
-    { "<leader>uC", function() Snacks.picker.colorschemes() end, desc = "Colorschemes" },
     -- Buffer management (uses bufdelete.nvim, not snacks.bufdelete)
     {
       "<leader>bd",

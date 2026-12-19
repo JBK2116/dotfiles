@@ -2,7 +2,7 @@
 -- Downloads devdocs.io docsets, transpiles HTML -> markdown with the treesitter
 -- html parser, and exposes a fuzzy picker with a live preview.
 --
--- The plugin's pickers are telescope-based, so we swap them for a Snacks.picker
+-- The plugin's pickers are telescope-based, so we swap them for an fzf-lua
 -- implementation (lua/jovani/devdocs_pickers.lua) that is preloaded before the
 -- plugin loads. telescope.nvim is therefore NOT required at all.
 --
@@ -31,7 +31,7 @@ return {
   event = "VeryLazy",
   dependencies = {
     "nvim-lua/plenary.nvim", -- HTTP + file helpers
-    "folke/snacks.nvim", -- picker (replaces telescope)
+    "ibhagwan/fzf-lua", -- picker (replaces telescope)
     "nvim-treesitter/nvim-treesitter", -- html parser
   },
   keys = {

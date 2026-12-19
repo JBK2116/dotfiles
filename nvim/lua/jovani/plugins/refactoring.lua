@@ -2,7 +2,7 @@
 -- (extract function/variable, inline function/variable, extract block,
 -- extract block-to-function, extract-to-file). A single "Refactor This" menu
 -- (IntelliJ Ctrl+Alt+Shift+T style) is bound to <leader>rr; the list is
--- filtered to what's valid at the cursor/selection and opens in Snacks.picker
+-- filtered to what's valid at the cursor/selection and opens in fzf-lua
 -- (registered as vim.ui.select). Neovim 0.13 bundles async, so no async.nvim
 -- dependency is needed.
 return {

@@ -56,7 +56,7 @@ return {
     -- Diff integration — uses diffview.nvim for the diff popup and as the
     -- primary diff viewer (nil = auto-detect, picks diffview if installed).
     integrations = {
-      snacks = true,
+      fzf_lua = true,
       codediff = true,
     },
     diff_viewer = "codediff",

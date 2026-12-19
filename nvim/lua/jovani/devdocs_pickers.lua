@@ -1,7 +1,7 @@
--- Snacks.picker implementation of nvim-devdocs' picker interface.
+-- fzf-lua implementation of nvim-devdocs' picker interface.
 --
 -- Replaces lua/nvim-devdocs/pickers.lua (telescope) so the archived plugin runs
--- on Snacks.picker instead of telescope. It is preloaded via
+-- on fzf-lua instead of telescope. It is preloaded via
 -- `package.loaded["nvim-devdocs.pickers"]` in plugins/devdocs.lua *before*
 -- `require("nvim-devdocs").setup()` runs, so the plugin's own telescope file is
 -- never loaded and telescope.nvim is not required.
@@ -29,21 +29,47 @@ local function open_doc(entry, float)
   operations.open(entry, bufnr, float)
 end
 
--- Fuzzy picker over doc entries, with a markdown preview. Each item shows
--- "[alias] name" and previews the doc's .md file (with treesitter highlighting)
--- via Snacks' built-in file previewer. Enter opens normally; ctrl-v/t/s open in
--- a vertical split / tab / split, matching the old fzf-lua bindings.
-local function entry_picker(entries, float)
-  local items = {}
-  for _, entry in ipairs(entries) do
-    table.insert(items, {
-      text = string.format("[%s] %s", entry.alias, entry.name),
-      file = entry_filepath(entry),
-      entry = entry,
-    })
+-- Previewer that resolves a display line ("[alias] name") back to its .md file
+-- and hands it to fzf-lua's builtin buffer/file previewer (treesitter +
+-- render-markdown highlighting).
+local function make_previewer(lookup)
+  local builtin = require("fzf-lua.previewer.builtin")
+  local DevdocsPreviewer = builtin.buffer_or_file:extend()
+
+  function DevdocsPreviewer:new(o, opts, fzf_win)
+    DevdocsPreviewer.super.new(self, o, opts, fzf_win)
+    setmetatable(self, DevdocsPreviewer)
+    return self
   end
 
-  local function open_selected(entry, mode)
+  function DevdocsPreviewer:parse_entry(entry_str)
+    local entry = lookup[entry_str]
+    if entry then
+      return { path = entry_filepath(entry), line = 1, col = 1 }
+    end
+  end
+
+  return DevdocsPreviewer
+end
+
+-- Fuzzy picker over doc entries, with a markdown preview. Each item shows
+-- "[alias] name" and previews the doc's .md file. Enter opens normally;
+-- ctrl-v/t/s open in a vertical split / tab / split, matching the old bindings.
+local function entry_picker(entries, float)
+  local fzf_lua = require("fzf-lua")
+
+  local items, lookup = {}, {}
+  for _, entry in ipairs(entries) do
+    local text = string.format("[%s] %s", entry.alias, entry.name)
+    items[#items + 1] = text
+    lookup[text] = entry
+  end
+
+  local function open_selected(text, mode)
+    local entry = lookup[text]
+    if not entry then
+      return
+    end
     require("nvim-devdocs.state").set("current_doc", entry.alias)
     if mode == "vsplit" then
       vim.cmd("vsplit")
@@ -55,77 +81,48 @@ local function entry_picker(entries, float)
     open_doc(entry, float)
   end
 
-  local function select(item)
-    return item and item.entry or nil
-  end
-
-  Snacks.picker.pick({
-    title = "DevDocs",
-    items = items,
-    format = "text",
-    preview = "file",
-    confirm = function(picker, item)
-      picker:close()
-      local entry = select(item)
-      if entry then
-        open_selected(entry)
-      end
-    end,
+  fzf_lua.fzf_exec(items, {
+    prompt = "DevDocs> ",
+    previewer = make_previewer(lookup),
     actions = {
-      open_vsplit = function(picker, item)
-        picker:close()
-        local entry = select(item)
-        if entry then
-          open_selected(entry, "vsplit")
-        end
+      ["default"] = function(selected)
+        open_selected(selected[1])
       end,
-      open_tab = function(picker, item)
-        picker:close()
-        local entry = select(item)
-        if entry then
-          open_selected(entry, "tab")
-        end
+      ["ctrl-v"] = function(selected)
+        open_selected(selected[1], "vsplit")
       end,
-      open_split = function(picker, item)
-        picker:close()
-        local entry = select(item)
-        if entry then
-          open_selected(entry, "split")
-        end
+      ["ctrl-t"] = function(selected)
+        open_selected(selected[1], "tab")
       end,
-    },
-    win = {
-      input = {
-        keys = {
-          ["<c-v>"] = { "open_vsplit", mode = { "n", "i" } },
-          ["<c-t>"] = { "open_tab", mode = { "n", "i" } },
-          ["<c-s>"] = { "open_split", mode = { "n", "i" } },
-        },
-      },
+      ["ctrl-s"] = function(selected)
+        open_selected(selected[1], "split")
+      end,
     },
   })
 end
 
 -- Simple picker over registry entries (install/uninstall/update).
 local function registry_picker(prompt, entries, on_select)
-  local items = {}
+  local fzf_lua = require("fzf-lua")
+
+  local items, lookup = {}, {}
   for _, entry in ipairs(entries) do
-    table.insert(items, {
-      text = entry.slug:gsub("~", "-"),
-      entry = entry,
-    })
+    local text = entry.slug:gsub("~", "-")
+    items[#items + 1] = text
+    lookup[text] = entry
   end
 
-  Snacks.picker.pick({
-    title = prompt,
-    items = items,
-    format = "text",
-    confirm = function(picker, item)
-      picker:close()
-      if item and item.entry then
-        on_select(item.entry)
-      end
-    end,
+  fzf_lua.fzf_exec(items, {
+    prompt = prompt .. "> ",
+    previewer = false,
+    actions = {
+      ["default"] = function(selected)
+        local entry = lookup[selected[1]]
+        if entry then
+          on_select(entry)
+        end
+      end,
+    },
   })
 end
 
