@@ -16,7 +16,6 @@ return {
     config = function()
       require("nvim-treesitter").setup({})
       require("nvim-treesitter").install({
-        "lua",
         "python",
         "javascript",
         "typescript",
@@ -25,21 +24,17 @@ return {
         "go",
         "zig",
         "svelte",
-        "vim",
-        "vimdoc",
-        "query",
         "bash",
         "json",
         "yaml",
         "toml",
-        "markdown",
-        "markdown_inline",
         "html",
         "xml",
         "css",
         "java",
         "latex",
         "dockerfile",
+        "regex",
       })
 
       -- Setup config (move set_jumps here)
