@@ -1,10 +1,6 @@
 return {
   "nickjvandyke/opencode.nvim",
-  dependencies = { "folke/snacks.nvim" },
   config = function()
-    vim.g.opencode_opts = {
-      provider = { enabled = "snacks" },
-    }
     vim.o.autoread = true -- reload buffers opencode edits
 
     local oc = function()
@@ -12,24 +8,34 @@ return {
     end
     local map = vim.keymap.set
 
-    map({ "n", "x" }, "<leader>ao", function()
-      oc().ask("@this: ", { submit = true })
-    end, { desc = "Ask OpenCode" })
+    -- Mention a motion / visual range in the OpenCode prompt (expr; dot-repeatable).
+    map({ "n", "x" }, "<leader>ar", function()
+      return oc().operator()
+    end, { desc = "Mention range to OpenCode", expr = true })
 
-    map({ "n", "x" }, "<leader>aa", function()
-      oc().select()
-    end, { desc = "OpenCode actions" })
+    -- Mention the current line in the OpenCode prompt.
+    map("n", "<leader>al", function()
+      return oc().operator() .. "_"
+    end, { desc = "Mention line to OpenCode", expr = true })
 
-    map({ "n", "t" }, "<leader>at", function()
-      oc().toggle()
+    -- Mention the whole current file in the OpenCode prompt.
+    map("n", "<leader>af", function()
+      local path = vim.api.nvim_buf_get_name(0)
+      if path ~= "" then
+        oc().mention(path)
+      end
+    end, { desc = "Mention file to OpenCode" })
+
+    -- Toggle the OpenCode TUI in a terminal. A non-leader key is used for
+    -- terminal mode so typing `<leader>` inside the TUI isn't delayed while
+    -- Neovim waits to see if it's the mapping.
+    map({ "n", "t" }, "<C-.>", function()
+      require("snacks.terminal").toggle("opencode")
     end, { desc = "Toggle OpenCode" })
 
-    map({ "n", "x" }, "<leader>ar", function()
-      return oc().operator("@this ")
-    end, { desc = "Send range to OpenCode", expr = true })
-
-    map("n", "<leader>al", function()
-      return oc().operator("@this ") .. "_"
-    end, { desc = "Send line to OpenCode", expr = true })
+    -- Alias for normal-mode muscle memory.
+    map("n", "<leader>at", function()
+      require("snacks.terminal").toggle("opencode")
+    end, { desc = "Toggle OpenCode" })
   end,
 }

@@ -1,8 +1,9 @@
 -- Snacks.nvim is no longer the primary picker — fzf-lua now owns file finding,
 -- grep, LSP goto/references/symbols, buffers, recent files, and colorscheme
 -- switching (see plugins/fzf-lua.lua). Snacks.picker remains enabled for the
--- devdocs pickers (lua/jovani/devdocs_pickers.lua) and opencode.nvim's select,
--- and snacks provides the non-picker modules: dashboard, scope, bigfile
+-- devdocs pickers (lua/jovani/devdocs_pickers.lua) and an opencode.nvim
+-- "mention selected file" action, and snacks provides the non-picker modules:
+-- dashboard, scope, bigfile
 -- handling, dim, git browse, LSP rename, statuscolumn, and <leader>u toggles.
 
 return {
@@ -34,8 +35,18 @@ return {
     gitbrowse = { enabled = true, what = "permalink" },
     picker = {
       actions = { -- opencode
-        opencode_send = function(...)
-          return require("opencode").snacks_picker_send(...)
+        opencode_send = function(picker)
+          for _, item in ipairs(picker:selected({ fallback = true })) do
+            if item.file then
+              local from = item.pos and item.pos[1] or nil
+              local to = item.end_pos and item.end_pos[1] or nil
+              if from and to then
+                require("opencode").mention(item.file, from, to)
+              else
+                require("opencode").mention(item.file)
+              end
+            end
+          end
         end,
       },
       enabled = true,

@@ -3,9 +3,9 @@
 -- git log, commands/keymaps, and colorscheme switching, and it takes over
 -- `vim.ui.select` (code actions, rename prompts, the refactor menu).
 --
--- snacks.nvim stays for the devdocs pickers, opencode.nvim's built-in select,
--- and the non-picker modules (terminal, gitbrowse, rename, statuscolumn,
--- scope, dim, bigfile, toggles). See plugins/snacks.lua.
+-- snacks.nvim stays for the devdocs pickers, the opencode.nvim "mention
+-- selected file" action, and the non-picker modules (terminal, gitbrowse,
+-- rename, statuscolumn, scope, dim, bigfile, toggles). See plugins/snacks.lua.
 
 -- Shared exclude list, mirroring the old snacks fd/rg setup. `.git`/`.jj` are
 -- already excluded by fzf-lua's default fd_opts/rg_opts, so they are omitted
