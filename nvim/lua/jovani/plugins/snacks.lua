@@ -123,6 +123,14 @@ return {
       end,
       desc = "Wipe Junk Buffers",
     },
+    -- LazyGit
+    {
+      "<leader>gg",
+      function()
+        Snacks.lazygit()
+      end,
+      desc = "Git: LazyGit",
+    },
     -- Git Browse
     {
       "<leader>gB",

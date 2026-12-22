@@ -64,15 +64,9 @@ return {
       callback = refresh_git,
     })
     -- Catch git commands run in an external terminal or a Neovim terminal
+    -- (lazygit and other git TUIs fire TermClose/TermLeave when they exit)
     vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
       group = group,
-      callback = refresh_git,
-    })
-
-    -- Neogit finished refreshing (covers stage/unstage/commit/push/etc.)
-    vim.api.nvim_create_autocmd("User", {
-      group = group,
-      pattern = "NeogitStatusRefreshed",
       callback = refresh_git,
     })
 
