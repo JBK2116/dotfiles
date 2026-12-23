@@ -35,9 +35,9 @@ return {
     -- Refresh & console behavior
     filewatcher = { enabled = true },
     fetch_after_checkout = true,
-    console_timeout = 2000,
+    console_timeout = 0, -- show the console immediately (no delay)
     auto_show_console = true,
-    auto_close_console = true,
+    auto_close_console = false, -- keep the Git Console open after every command
 
     -- Safety prompts
     prompt_force_push = true,

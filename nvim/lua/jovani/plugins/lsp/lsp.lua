@@ -29,8 +29,18 @@ return {
 
     -- Global: blink.cmp capabilities for every server.
     -- (flags.debounce_text_changes is already 150ms by default in Neovim, so it is not set here.)
+    --
+    -- Disable LSP incremental sync. Neovim's incremental didChange path
+    -- (vim.lsp.sync.compute_diff) crashes with "index out of bounds" /
+    -- assertion failures when a buffer is modified externally while its line
+    -- state is stale (e.g. Neogit's post-push refresh), because on_lines
+    -- reports ranges that no longer match the cached buffer snapshot. Full
+    -- sync avoids that code path entirely (neovim/neovim#16274, #33224).
     vim.lsp.config("*", {
       capabilities = capabilities,
+      flags = {
+        allow_incremental_sync = false,
+      },
     })
 
     -- Inlay hints (gopls, vtsls, lua_ls, ...) on attach
