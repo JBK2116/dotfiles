@@ -41,7 +41,6 @@ neovim = "nightly"
 "aqua:docker/cli" = "latest"
 "aqua:jesseduffield/lazydocker" = "latest"
 "aqua:tree-sitter/tree-sitter" = "latest"
-"github:agavra/tuicr" = "0.31.0"
 
 [settings]
 # Automatically sets JAVA_HOME whenever a Java version is active
