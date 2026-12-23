@@ -28,10 +28,13 @@ return {
   },
   opts = {
     enhanced_diff_hl = true, -- word-level diff highlighting
-    use_icons = true,        -- devicons in the file panel
+    use_icons = true, -- devicons in the file panel
     view = {
-      default = { layout = "diff2_horizontal" },
-      merge_tool = { layout = "diff3_horizontal" }, -- 3-way merge conflict view
+      -- disable_diagnostics turns off LSP diagnostics in the diff buffers
+      -- (they re-enable when you leave the view's tab)
+      default = { layout = "diff2_horizontal", disable_diagnostics = true },
+      merge_tool = { layout = "diff3_horizontal", disable_diagnostics = true }, -- 3-way merge conflict view
+      file_history = { layout = "diff2_horizontal", disable_diagnostics = true },
     },
     file_panel = {
       listing_style = "tree",
