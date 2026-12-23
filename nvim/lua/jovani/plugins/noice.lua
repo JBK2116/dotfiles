@@ -214,7 +214,7 @@ return {
         filter = { event = "msg_show", kind = "search_count" },
         opts = { skip = true },
       },
-      -- swallow lint failures on diffview buffers
+      -- swallow lint failures on codediff buffers
       {
         filter = {
           event = "notify",
@@ -231,7 +231,7 @@ return {
         filter = { event = "msg_show", min_height = 10 },
         view = "split",
       },
-      -- gopls emits this when diffview/fugitive opens a Go buffer with
+      -- gopls emits this when codediff/fugitive opens a Go buffer with
       -- a non-file:// URI. Skip both notify and lsp event variants.
       {
         filter = {

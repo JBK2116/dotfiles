@@ -1,13 +1,13 @@
 -- Configures Neogit, a Magit-style git porcelain. <leader>gg opens the status
 -- buffer in a tab, where you stage (s), commit (c), push (P), pull (p), branch
 -- (b), rebase (r), stash (Z), and more. Pressing <cr> on a file or commit opens
--- it in diffview-plus (integrations.diffview). Keep the default in-buffer
+-- it in codediff (integrations.codediff). Keep the default in-buffer
 -- keymaps (use_default_keymaps) — they cover staging, discarding, folding,
 -- reverse (R), and rename (R) — rather than pinning an older snapshot.
 return {
   "NeogitOrg/neogit",
   lazy = true,
-  dependencies = { "nvim-lua/plenary.nvim" },
+  dependencies = { "nvim-lua/plenary.nvim", "esmuellert/codediff.nvim" },
   cmd = "Neogit",
   keys = {
     { "<leader>gg", "<cmd>Neogit<cr>", desc = "Git: Status (Neogit)" },
@@ -63,9 +63,9 @@ return {
       spell_check = true,
     },
 
-    -- Diff integration — use diffview-plus as the diff viewer
-    integrations = { diffview = true },
-    diff_viewer = "diffview",
+    -- Diff integration — use codediff as the diff viewer
+    integrations = { codediff = true },
+    diff_viewer = "codediff",
 
     -- Section fold state: everything visible by default except the rebase todo
     sections = {
