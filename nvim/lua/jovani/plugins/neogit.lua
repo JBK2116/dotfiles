@@ -1,0 +1,101 @@
+-- Configures Neogit, a Magit-style git porcelain. <leader>gg opens the status
+-- buffer in a tab, where you stage (s), commit (c), push (P), pull (p), branch
+-- (b), rebase (r), stash (Z), and more. Pressing <cr> on a file or commit opens
+-- it in diffview-plus (integrations.diffview). Keep the default in-buffer
+-- keymaps (use_default_keymaps) — they cover staging, discarding, folding,
+-- reverse (R), and rename (R) — rather than pinning an older snapshot.
+return {
+  "NeogitOrg/neogit",
+  lazy = true,
+  dependencies = { "nvim-lua/plenary.nvim" },
+  cmd = "Neogit",
+  keys = {
+    { "<leader>gg", "<cmd>Neogit<cr>", desc = "Git: Status (Neogit)" },
+  },
+  opts = {
+    -- Window / layout
+    kind = "tab",
+    floating = {
+      relative = "editor",
+      width = 0.85,
+      height = 0.75,
+      style = "minimal",
+      border = "rounded",
+    },
+
+    -- Graph & commit ordering
+    graph_style = "kitty",
+    sort_branches = "-committerdate",
+    commit_order = "topo",
+
+    -- Diff rendering: word-level + treesitter highlights in hunks
+    word_diff_highlight = true,
+    treesitter_diff_highlight = true,
+
+    -- Refresh & console behavior
+    filewatcher = { enabled = true },
+    fetch_after_checkout = true,
+    console_timeout = 2000,
+    auto_show_console = true,
+    auto_close_console = true,
+
+    -- Safety prompts
+    prompt_force_push = true,
+    prompt_amend_commit = true,
+
+    -- Status buffer
+    disable_line_numbers = true,
+    disable_relative_line_numbers = true,
+    disable_context_highlighting = false,
+    status = {
+      show_head_commit_hash = true,
+      recent_commit_count = 100,
+      HEAD_padding = 10,
+      HEAD_folded = false,
+      mode_padding = 3,
+    },
+
+    -- Commit editor: staged diff in a split, with spell check
+    commit_editor = {
+      kind = "tab",
+      show_staged_diff = true,
+      staged_diff_split_kind = "split",
+      spell_check = true,
+    },
+
+    -- Diff integration — use diffview-plus as the diff viewer
+    integrations = { diffview = true },
+    diff_viewer = "diffview",
+
+    -- Section fold state: everything visible by default except the rebase todo
+    sections = {
+      sequencer = { folded = false, hidden = false },
+      bisect = { folded = false, hidden = false },
+      untracked = { folded = false, hidden = false },
+      unstaged = { folded = false, hidden = false },
+      staged = { folded = false, hidden = false },
+      stashes = { folded = false, hidden = false },
+      unpulled_upstream = { folded = false, hidden = false },
+      unmerged_upstream = { folded = false, hidden = false },
+      unpulled_pushRemote = { folded = false, hidden = false },
+      unmerged_pushRemote = { folded = false, hidden = false },
+      recent = { folded = false, hidden = false },
+      rebase = { folded = true, hidden = false },
+    },
+
+    -- Highlight attributes for the status buffer
+    highlight = {
+      italic = true,
+      bold = true,
+      underline = true,
+    },
+  },
+  init = function()
+    vim.api.nvim_create_autocmd("User", {
+      pattern = "NeogitPushComplete",
+      callback = function()
+        require("neogit").dispatch_refresh()
+      end,
+    })
+  end,
+}
