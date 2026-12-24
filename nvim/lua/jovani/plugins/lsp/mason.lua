@@ -26,7 +26,7 @@ return {
         "docker_compose_language_service", -- docker-compose
         "jsonls", -- JSON
         "yamlls", -- YAML
-        "taplo", -- TOML
+        "tombi", -- TOML
         "typos_lsp", -- Spelling
         "bashls", -- Bash
         "lemminx", -- XML

@@ -238,8 +238,8 @@ return {
       },
     }
 
-    -- taplo: TOML (pyproject.toml, Cargo.toml, ...)
-    vim.lsp.config.taplo = {}
+    -- tombi: TOML (pyproject.toml, Cargo.toml, ...)
+    vim.lsp.config.tombi = {}
 
     -- html + emmet
     vim.lsp.config.html = {}
@@ -309,7 +309,7 @@ return {
       "docker_compose_language_service",
       "jsonls",
       "yamlls",
-      "taplo",
+      "tombi",
       "typos_lsp",
       "bashls",
       "lemminx",
