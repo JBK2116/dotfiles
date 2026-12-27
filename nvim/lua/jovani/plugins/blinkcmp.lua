@@ -28,15 +28,14 @@ local opts = {
 
   -- Native fuzzy = faster, disable typo resistance for speed
   fuzzy = {
-    max_typos = function()
-      return 0
-    end,
     implementation = "prefer_rust_with_warning",
-    frecency = {
-      enabled = true,
-      unsafe_no_lock = true,
-    },
-    use_proximity = true,
+    -- about 1 typo per 4 characters typed
+    max_typos = function(keyword)
+      return math.floor(#keyword / 4)
+    end,
+    frecency = { enabled = true }, -- learns what you pick
+    use_proximity = true, -- favors words near the cursor
+    sorts = { "exact", "score", "sort_text" },
   },
 
   completion = {
@@ -93,16 +92,8 @@ local opts = {
   sources = {
     default = { "lsp", "snippets", "path", "buffer" },
     providers = {
-      snippets = {
-        score_offset = 4,
-        min_keyword_length = 1,
-        max_items = 5,
-      },
-      lsp = {
-        score_offset = 10,
-        fallbacks = { "buffer" },
-        async = true,
-      },
+      snippets = { score_offset = -3, min_keyword_length = 2, max_items = 3 },
+      lsp = { score_offset = 10, fallbacks = { "buffer" }, async = false },
       path = {
         score_offset = 3,
         opts = {
@@ -110,11 +101,7 @@ local opts = {
           show_hidden_files_by_default = false,
         },
       },
-      buffer = {
-        score_offset = -5,
-        min_keyword_length = 2,
-        max_items = 10,
-      },
+      buffer = { score_offset = -5, min_keyword_length = 3, max_items = 5 },
     },
   },
 }
