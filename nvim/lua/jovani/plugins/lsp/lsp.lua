@@ -53,6 +53,90 @@ return {
       end,
     })
 
+    -- Auto-run LSP code actions on save for TS/JS and Java. Organize imports
+    -- runs on every save (autosave included); "fix all" runs only on an
+    -- explicit :w, since it's the slow part. Both run synchronously in
+    -- BufWritePre so the fixes are included in the written file. Python is
+    -- handled by conform's ruff_fix instead (no LSP code actions needed).
+    local code_action_filetypes = {
+      typescript = true,
+      typescriptreact = true,
+      javascript = true,
+      javascriptreact = true,
+      java = true,
+    }
+
+    local function apply_code_action(client, action, bufnr)
+      if action.edit then
+        vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
+      end
+      local cmd = action.command
+      if cmd then
+        -- A bare Command has a string `command`; a CodeAction nests a table in `command`.
+        local command = type(cmd) == "table" and cmd or action
+        client:exec_cmd(command, { bufnr = bufnr })
+      end
+    end
+
+    local code_actions_running = false
+    local function organize_imports_and_fix_all()
+      if code_actions_running then
+        return
+      end
+      local bufnr = vim.api.nvim_get_current_buf()
+      if not code_action_filetypes[vim.bo[bufnr].filetype] then
+        return
+      end
+      if #vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/codeAction" }) == 0 then
+        return
+      end
+
+      -- Organize imports on every save (cheap, safe). "Fix all" only on an
+      -- explicit :w — it's the slow part, so keep it out of autosave.
+      local kinds = { "source.organizeImports" }
+      if not vim.g.autosave then
+        kinds[#kinds + 1] = "source.fixAll"
+      end
+
+      code_actions_running = true
+      local ok, err = pcall(function()
+        local line_count = vim.api.nvim_buf_line_count(bufnr)
+        for _, kind in ipairs(kinds) do
+          local params = {
+            textDocument = vim.lsp.util.make_text_document_params(bufnr),
+            range = { start = { 0, 0 }, ["end"] = { line_count, 0 } },
+            context = {
+              only = { kind },
+              triggerKind = vim.lsp.protocol.CodeActionTriggerKind.Invoked,
+            },
+          }
+          local results = vim.lsp.buf_request_sync(bufnr, "textDocument/codeAction", params, 1500)
+          if results then
+            for client_id, res in pairs(results) do
+              if not res.error and res.result then
+                local client = vim.lsp.get_client_by_id(client_id)
+                if client then
+                  for _, action in ipairs(res.result) do
+                    if action.kind and (action.kind == kind or vim.startswith(action.kind, kind .. ".")) then
+                      apply_code_action(client, action, bufnr)
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end)
+      code_actions_running = false
+      if not ok then
+        vim.notify("code action on save: " .. tostring(err), vim.log.levels.WARN)
+      end
+    end
+
+    vim.api.nvim_create_autocmd("BufWritePre", {
+      callback = organize_imports_and_fix_all,
+    })
+
     -- Tailwind: only in tailwind projects
     vim.lsp.config.tailwindcss = {
       root_dir = function(bufnr, on_dir)

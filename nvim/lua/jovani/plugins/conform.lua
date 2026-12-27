@@ -1,8 +1,9 @@
 -- Configures conform.nvim, the code formatter. Maps each filetype to its
--- formatter (prettier, stylua, ruff, clang-format, gofmt, ...), formats
+-- formatter (prettier, stylua, ruff, clang-format, goimports, ...), formats
 -- automatically when the user stops typing (debounced, since init.lua
 -- autosaves on InsertLeave/TextChanged), and exposes <leader>cf for manual
--- formatting.
+-- formatting. For Python, ruff runs lint auto-fix + format + import sorting;
+-- Go uses goimports for import management on top of gofmt.
 return {
   "stevearc/conform.nvim",
   event = { "BufReadPre", "BufNewFile" },
@@ -32,10 +33,10 @@ return {
         graphql = { "prettier" },
         liquid = { "prettier" },
         lua = { "stylua" },
-        python = { "ruff_format" },
+        python = { "ruff_fix", "ruff_format", "ruff_organize_imports" }, -- lint auto-fix, format, sort imports
         c = { "clang-format" },
         cpp = { "clang-format" },
-        go = { "gofmt" },
+        go = { "goimports" }, -- gofmt + add/remove/sort imports
       },
     })
 

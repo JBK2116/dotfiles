@@ -6,10 +6,16 @@ require("jovani.core.init")
 require("jovani.lazy")
 require("jovani.lsp")
 
--- Auto-save on insert leave or normal-mode text change
+-- Auto-save on insert leave or normal-mode text change. The autosave flag lets
+-- other hooks (e.g. the LSP code-action-on-save) tell an autosave apart from an
+-- explicit :w, so they can skip the heavier actions on autosave.
 vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged" }, {
   pattern = "*",
-  command = "silent! write",
+  callback = function()
+    vim.g.autosave = true
+    vim.cmd("silent! write")
+    vim.g.autosave = false
+  end,
   nested = true,
 })
 
