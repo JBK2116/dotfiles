@@ -93,7 +93,8 @@ local opts = {
     default = { "lsp", "snippets", "path", "buffer" },
     providers = {
       snippets = { score_offset = -3, min_keyword_length = 2, max_items = 3 },
-      lsp = { score_offset = 10, fallbacks = { "buffer" }, async = false },
+      -- async so a slow/hung LSP can't block completion (and the whole menu)
+      lsp = { score_offset = 10, fallbacks = { "buffer" }, async = true },
       path = {
         score_offset = 3,
         opts = {

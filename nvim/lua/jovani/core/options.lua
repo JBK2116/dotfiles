@@ -18,6 +18,7 @@ opt.background = "dark"
 opt.signcolumn = "yes"
 -- keep cursor vertically centered at all times
 opt.scrolloff = 999
+opt.scrolloffpad = 1 -- keep centered even at the end of the file
 -- backspace
 opt.backspace = "indent,eol,start"
 -- clipboard
