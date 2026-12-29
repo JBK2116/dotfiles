@@ -55,6 +55,7 @@ clone_plugin zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-hig
 link "$DOTFILES/zshrc"                     "$HOME/.zshrc"
 link "$DOTFILES/ideavim/ideavimrc"         "$HOME/.ideavimrc"
 link "$DOTFILES/nvim"                      "$CONFIG/nvim"
+link "$DOTFILES/neovide/config.toml"       "$CONFIG/neovide/config.toml"
 link "$DOTFILES/kitty/kitty.conf"          "$CONFIG/kitty/kitty.conf"
 link "$DOTFILES/kitty/current-theme.conf"  "$CONFIG/kitty/current-theme.conf"
 link "$DOTFILES/tmux/tmux.conf"            "$CONFIG/tmux/tmux.conf"
@@ -82,7 +83,6 @@ export PATH="$HOME/.local/bin:$PATH"
 command -v mise >/dev/null || curl https://mise.run | sh
 mise trust "$CONFIG/mise/config.toml"
 mise install
-mise run setup
 
 # device secrets file 
 if [ ! -f "$HOME/.secrets" ]; then

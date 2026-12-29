@@ -1,0 +1,22 @@
+# Neovide GUI configuration.
+# Keys here are kebab-case and cover only app-level settings (font, window
+# frame, geometry, vsync, app-id). Runtime settings like cursor/scroll
+# animation, fullscreen, theme, and remember-window-size are set via
+# g:neovide_* variables in nvim/lua/jovani/neovide.lua instead.
+# Reference: https://neovide.dev/config-file.html
+
+# Opaque native window with a normal title bar.
+frame = "full"
+
+# Identify the window to GNOME/Wayland for correct app-switching and icon.
+wayland-app-id = "neovide"
+
+[font]
+normal = ["JetBrainsMono Nerd Font"]
+size = 11.0
+hinting = "full"
+edging = "antialias"
+
+# Programming ligatures (->, =>, !=, ...) via the font's standard features.
+[font.features]
+"JetBrainsMono Nerd Font" = ["+liga", "+calt"]
