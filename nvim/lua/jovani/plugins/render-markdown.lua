@@ -6,20 +6,6 @@ return {
     init = function()
       local group = vim.api.nvim_create_augroup("docs_ui", { clear = true })
 
-      -- Bordered hover, sized to the screen
-      vim.api.nvim_create_autocmd("LspAttach", {
-        group = group,
-        callback = function(ev)
-          vim.keymap.set("n", "K", function()
-            vim.lsp.buf.hover({
-              border = "rounded",
-              max_width = math.floor(vim.o.columns * 0.8),
-              max_height = math.floor(vim.o.lines * 0.8),
-            })
-          end, { buffer = ev.buf, desc = "Hover docs" })
-        end,
-      })
-
       -- Comfortable reading and navigation in real markdown files
       vim.api.nvim_create_autocmd("FileType", {
         group = group,
@@ -42,71 +28,79 @@ return {
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
     opts = {
-      file_types = { "markdown", "quarto", "rmd" },
+      file_types = { "markdown", "quarto", "rmd", "noice" },
       render_modes = true,
       sign = { enabled = false },
+
+      -- Reveal the raw markdown on the cursor line while editing; conceal it
+      -- everywhere else so the rendered view stays clean.
+      anti_conceal = {
+        enabled = true,
+        above = 0,
+        below = 0,
+        ignore = { code_background = true, sign = true },
+      },
+
+      -- Headings: colored text, level conveyed by color (H1..H6) instead of
+      -- noisy "H1/H2" glyph icons.
       heading = {
         position = "inline",
-        icons = { "󰉫 ", "󰉬 ", "󰉭 ", "󰉮 ", "󰉯 ", "󰉰 " },
+        sign = false,
+        icons = {},
       },
-      code = { border = "thin", right_pad = 1, left_pad = 1, inline_pad = 1 },
-      bullet = { right_pad = 1 },
+
+      -- Code blocks: framed with a thin border and a language label + icon.
+      code = {
+        style = "full",
+        border = "thin",
+        left_pad = 1,
+        right_pad = 1,
+        inline_pad = 1,
+        language_icon = true,
+        language_name = true,
+      },
+
+      bullet = {
+        icons = { "●", "○", "◆", "◇" },
+        right_pad = 1,
+      },
+
+      quote = {
+        icon = "▋",
+        repeat_linebreak = false,
+      },
+
       checkbox = {
+        right_pad = 1,
         custom = {
+          todo = { raw = "[-]", rendered = "󰄱 ", highlight = "RenderMarkdownTodo" },
           progress = { raw = "[~]", rendered = "󰦖 ", highlight = "RenderMarkdownInfo" },
           important = { raw = "[!]", rendered = "󰀪 ", highlight = "RenderMarkdownWarn" },
           cancelled = { raw = "[/]", rendered = "󰅖 ", highlight = "RenderMarkdownError" },
         },
       },
+
       pipe_table = { preset = "round" },
+
+      link = {
+        footnote = { enabled = true, superscript = true },
+        wiki = { enabled = true },
+      },
+
+      inline_highlight = { enabled = true },
+
       completions = { lsp = { enabled = true } },
+
       overrides = {
         buftype = {
-          -- hover floats: always fully rendered
+          -- noice hover floats: always fully rendered
           nofile = { anti_conceal = { enabled = false } },
         },
-      },
-      on = {
-        -- resize the hover popup to fit the rendered text
-        render = function(ctx)
-          vim.schedule(function()
-            if not vim.api.nvim_buf_is_valid(ctx.buf) then
-              return
-            end
-            for _, win in ipairs(vim.fn.win_findbuf(ctx.buf)) do
-              if vim.w[win]["textDocument/hover"] then
-                local width = 40 -- minimum
-                for _, line in ipairs(vim.api.nvim_buf_get_lines(ctx.buf, 0, -1, false)) do
-                  width = math.max(width, vim.fn.strdisplaywidth(line) + 2) -- code padding
-                end
-                vim.api.nvim_win_set_width(win, math.min(width, math.floor(vim.o.columns * 0.8)))
-
-                local height = vim.api.nvim_win_text_height(win, {}).all
-                local max = math.floor(vim.o.lines * 0.8)
-                vim.api.nvim_win_set_height(win, math.max(1, math.min(height, max)))
-              end
-            end
-          end)
-        end,
       },
     },
     keys = {
       { "<leader>mp", "<cmd>RenderMarkdown preview<cr>", desc = "Markdown preview" },
       { "<leader>mt", "<cmd>RenderMarkdown toggle<cr>", desc = "Toggle rendering" },
-    },
-  },
-  {
-    "folke/noice.nvim",
-    opts = {
-      lsp = {
-        hover = { enabled = false },
-        signature = { enabled = true },
-        override = {
-          ["vim.lsp.util.convert_input_to_markdown_lines"] = false,
-          ["vim.lsp.util.stylize_markdown"] = false,
-          ["cmp.entry.get_documentation"] = false,
-        },
-      },
     },
   },
 }

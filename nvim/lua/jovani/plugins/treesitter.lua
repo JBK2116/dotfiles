@@ -33,6 +33,8 @@ return {
         "css",
         "java",
         "latex",
+        "markdown",
+        "markdown_inline",
         "dockerfile",
         "regex",
       })

@@ -17,6 +17,74 @@ return {
   config = function(_, opts)
     require("noice").setup(opts)
 
+    -- Fix escaped characters (u\_id) being rendered without their underscore.
+    --
+    -- Two noice bugs cause this:
+    -- 1. conceal_escape_characters conceals EVERY markdown punctuation char,
+    --    including the one after a backslash escape.
+    -- 2. Treesitter.highlight conceals the *full* backslash_escape node (the
+    --    backslash AND the escaped char) because it ignores the #offset!
+    --    directive, which shifts the range end by -1 to keep the escaped char.
+    --
+    -- Neutralize (1) and re-implement (2) applying the capture offset so only
+    -- the backslash is concealed, leaving the escaped character visible.
+    require("noice.text.markdown").conceal_escape_characters = function() end
+
+    do
+      local TS = require("noice.text.treesitter")
+      TS.highlight = function(buf, ns, range, lang)
+        lang = TS.get_lang(lang)
+        lang = lang == "markdown" and "markdown_inline" or lang
+        lang = lang:lower()
+
+        buf = (buf == 0 or buf == nil) and vim.api.nvim_get_current_buf() or buf
+
+        local LanguageTree = require("vim.treesitter.languagetree")
+        local opts = { injections = { php = "", html = "" } }
+        local parser = LanguageTree.new(buf, lang, opts)
+        parser:set_included_regions({ { range } })
+        parser:parse(true)
+
+        parser:for_each_tree(function(tstree, tree)
+          if not tstree then
+            return
+          end
+          local query = TS.get_query(tree:lang())
+          if not query then
+            return
+          end
+          local iter = query:iter_captures(tstree:root(), buf, range[1], range[3])
+          for capture, node, metadata in iter do
+            local start_row, start_col, end_row, end_col = node:range()
+            -- apply the #offset! metadata (e.g. backslash_escape ends at -1)
+            local meta = metadata[capture] or {}
+            local offset = meta.offset or metadata.offset
+            if offset then
+              start_row = start_row + (tonumber(offset[1]) or 0)
+              start_col = start_col + (tonumber(offset[2]) or 0)
+              end_row = end_row + (tonumber(offset[3]) or 0)
+              end_col = end_col + (tonumber(offset[4]) or 0)
+            end
+            local name = query.captures[capture]
+            local hl = 0
+            if not vim.startswith(name, "_") then
+              hl = vim.api.nvim_get_hl_id_by_name("@" .. name .. "." .. lang)
+            end
+            local is_spell = name == "spell"
+            if hl and not is_spell then
+              pcall(vim.api.nvim_buf_set_extmark, buf, ns, start_row, start_col, {
+                end_line = end_row,
+                end_col = end_col,
+                hl_group = hl,
+                priority = (tonumber(metadata.priority) or 100) + 10,
+                conceal = metadata.conceal,
+              })
+            end
+          end
+        end)
+      end
+    end
+
     -- Wrap runs of 4-space/tab indented lines in a fenced block so they highlight as code.
     local function fence_indented(s, lang)
       local out, in_fence, in_code = {}, false, false
