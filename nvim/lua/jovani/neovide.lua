@@ -5,7 +5,7 @@ if not vim.g.neovide then
 end
 
 -- Cursor: smooth but subtle — short animation, small trail, no particles.
-vim.g.neovide_cursor_animation_length = 0.15
+vim.g.neovide_cursor_animation_length = 0.05
 vim.g.neovide_cursor_trail_size = 0.3
 vim.g.neovide_cursor_vfx_mode = ""
 vim.g.neovide_cursor_animate_in_insert_mode = false
