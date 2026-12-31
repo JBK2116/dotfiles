@@ -90,6 +90,27 @@ return {
       underline = true,
     },
   },
+  config = function(_, opts)
+    require("neogit").setup(opts)
+
+    -- Neogit's console is a terminal buffer, and Neovim "tails" terminal output
+    -- whenever the cursor is on the last line. Neogit clears the buffer to a
+    -- single line when opening the terminal channel, leaving the cursor on the
+    -- last line; incoming output then drags the cursor (and viewport) to the
+    -- bottom. Leave a second trailing blank line so line 1 is never the last
+    -- line, keeping the console at the top of the command output.
+    local Buffer = require("neogit.lib.buffer")
+    function Buffer:open_terminal_channel()
+      assert(self.chan == nil, "Terminal channel already open")
+
+      self.chan = vim.api.nvim_open_term(self.handle, {})
+      assert(self.chan > 0, "Failed to open terminal channel")
+
+      self:unlock()
+      self:set_lines(0, -1, false, { "", "" })
+      self:lock()
+    end
+  end,
   init = function()
     vim.api.nvim_create_autocmd("User", {
       pattern = "NeogitPushComplete",
