@@ -249,6 +249,7 @@ return {
     -- For .ts files importing .svelte files: add typescript-svelte-plugin to the project's
     -- devDependencies and to "compilerOptions.plugins" in tsconfig.json.
     vim.lsp.config.vtsls = {
+      flags = { allow_incremental_sync = true },
       settings = {
         vtsls = {
           autoUseWorkspaceTsdk = true,
