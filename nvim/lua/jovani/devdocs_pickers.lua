@@ -30,11 +30,13 @@ local function open_doc(entry, float)
 end
 
 -- Previewer that resolves a display line ("[alias] name") back to its .md file
--- and hands it to fzf-lua's builtin buffer/file previewer (treesitter +
--- render-markdown highlighting).
+-- and hands it to fzf-lua's builtin buffer/file previewer. Render-markdown stays
+-- off here: generated DevDocs pages can be multi-megabyte and rendering them on
+-- every picker selection can lock up Neovim.
 local function make_previewer(lookup)
   local builtin = require("fzf-lua.previewer.builtin")
   local DevdocsPreviewer = builtin.buffer_or_file:extend()
+  DevdocsPreviewer.render_markdown = { enabled = false, filetypes = { ["markdown"] = true } }
 
   function DevdocsPreviewer:new(o, opts, fzf_win)
     DevdocsPreviewer.super.new(self, o, opts, fzf_win)
