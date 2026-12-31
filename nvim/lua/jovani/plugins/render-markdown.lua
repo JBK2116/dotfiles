@@ -1,3 +1,50 @@
+local function pick_headings()
+  local buf = vim.api.nvim_get_current_buf()
+  local headings, lookup, fence = {}, {}, nil
+  for lnum, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
+    local mark = line:match("^%s*(```+)") or line:match("^%s*(~~~+)")
+    if mark then
+      if not fence then
+        fence = mark
+      elseif mark:sub(1, 1) == fence:sub(1, 1) and #mark >= #fence then
+        fence = nil
+      end
+    elseif not fence then
+      local hashes, title = line:match("^(#+)%s+(.+)")
+      if hashes and #hashes <= 6 then
+        local text = string.rep("  ", #hashes - 1) .. title
+        local item = string.format("%d\t%s", lnum, text)
+        table.insert(headings, item)
+        lookup[item] = lnum
+      end
+    end
+  end
+
+  if #headings == 0 then
+    return
+  end
+
+  require("fzf-lua").fzf_exec(headings, {
+    prompt = "Headings> ",
+    previewer = false,
+    fzf_opts = {
+      ["--delimiter"] = "\t",
+      ["--with-nth"] = "2..",
+    },
+    actions = {
+      ["default"] = function(selected)
+        local lnum = lookup[selected[1]]
+        if not lnum then
+          return
+        end
+        vim.cmd("normal! m'") -- so <C-o> jumps back
+        vim.api.nvim_win_set_cursor(0, { lnum, 0 })
+        vim.cmd("normal! zvzt")
+      end,
+    },
+  })
+end
+
 return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
@@ -99,6 +146,7 @@ return {
       },
     },
     keys = {
+      { "<leader>mf", pick_headings, desc = "Markdown headings" },
       { "<leader>mp", "<cmd>RenderMarkdown preview<cr>", desc = "Markdown preview" },
       { "<leader>mt", "<cmd>RenderMarkdown toggle<cr>", desc = "Toggle rendering" },
     },
