@@ -217,6 +217,13 @@ return {
       capabilities = svelte_capabilities,
       filetypes = { "svelte" },
       on_attach = function(client)
+        vim.api.nvim_create_autocmd("BufWritePost", {
+          group = vim.api.nvim_create_augroup("svelte_ts_js", { clear = true }),
+          pattern = { "*.js", "*.ts" },
+          callback = function(ctx)
+            client:notify("$/onDidChangeTsOrJsFile", { uri = ctx.match })
+          end,
+        })
         client.server_capabilities.colorProvider = nil
         client.server_capabilities.semanticTokensProvider = nil
         client.server_capabilities.foldingRangeProvider = nil
@@ -243,6 +250,18 @@ return {
     -- devDependencies and to "compilerOptions.plugins" in tsconfig.json.
     vim.lsp.config.vtsls = {
       settings = {
+        vtsls = {
+          autoUseWorkspaceTsdk = true,
+          tsserver = {
+            globalPlugins = {
+              {
+                name = "typescript-svelte-plugin",
+                location = vim.fn.getcwd(), -- open nvim from project root
+                enableForWorkspaceTypeScriptVersions = true,
+              },
+            },
+          },
+        },
         typescript = {
           inlayHints = {
             parameterNames = { enabled = "literals" },

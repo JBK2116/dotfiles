@@ -9,7 +9,17 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)
     local opts = { buffer = ev.buf, silent = true }
     opts.desc = "See available code actions"
-    keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
+    keymap.set({ "n", "v" }, "<leader>ca", function()
+      -- Hide disabled actions. vtsls returns inapplicable refactors (e.g.
+      -- "Convert export") as disabled actions, and fzf-lua's code-action
+      -- previewer tries to resolve them; resolving a disabled TS refactor
+      -- hits a Debug Failure in tsserver ("Expected applicable refactor info").
+      vim.lsp.buf.code_action({
+        filter = function(action)
+          return not action.disabled
+        end,
+      })
+    end, opts)
     opts.desc = "Smart rename"
     keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
     opts.desc = "Show line diagnostics"

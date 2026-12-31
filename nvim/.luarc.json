@@ -6,7 +6,8 @@
         "duplicate-set-field",
         "undefined-doc-name",
         "missing-fields",
-        "undefined-field"
+        "undefined-field",
+        "param-type-mismatch"
     ],
     "diagnostics.globals": [
         "vim"
